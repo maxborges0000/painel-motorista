@@ -173,6 +173,31 @@ body:not(.chat) #hoje{margin-top:4px;padding:6px 0 0}
 #voltar{position:fixed;left:16px;right:16px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:20;padding:14px;border-radius:999px;border:1px solid #74d0ae;background:#1d202b;color:#fff;font:inherit;font-weight:700}
 body.chat #voltar{display:none}
 body:not(.chat){padding-bottom:70px!important;box-sizing:border-box}
+body.chat header{padding-top:10px!important;padding-bottom:10px!important;margin-top:8px}
+body.chat #liq{font-size:1.5rem!important}
+.msg.ganho{border-left:5px solid #2fbf8a!important}.msg.gasto{border-left:5px solid #e5534b!important}
+[data-q]{border-color:#2fbf8a!important;border-width:2px!important}[data-q=Gasolina]{border-color:#e5534b!important}
+body.claro{color-scheme:light;color:#14161e!important;background:#eef0f5!important}
+body.claro header{background:#fff!important;box-shadow:0 4px 14px #0000001a;border-color:#d5d9e4}
+body.claro header *:not(svg *):not(#som),body.claro #saldo,body.claro #liq{color:#14161e!important}
+body.claro #liq.neg,body.claro #saldo.neg{color:#b3261e!important}
+body.claro .msg:not(.eu),body.claro .cx,body.claro #mres div{background:#fff!important;color:#14161e!important;border-color:#d5d9e4}
+body.claro .eu{color:#fff}
+body.claro button,body.claro input,body.claro select,body.claro textarea{background:#fff!important;color:#14161e!important;border-color:#b9bfce}
+body.claro form button:not(#mic){background:#1f7a5a!important;color:#fff!important}
+body.claro .bl,body.claro #mres b,body.claro .det b{color:#14161e}
+body.claro #mres b.neg,body.claro .det .neg{color:#b3261e}
+body.claro .cx small,body.claro .lin small,body.claro #mres small{color:#4a5060}
+body.claro .msg svg text{fill:#4a5060}body.claro .msg svg polyline{stroke:#1f7a5a}body.claro .msg svg circle{fill:#1f7a5a}
+body.claro footer{background:transparent}
+html body.claro #chat .msg:not(.eu){background:#fff!important;color:#14161e!important;border:1px solid #d5d9e4!important}
+html body #chat .msg.ganho{border-left:5px solid #2fbf8a!important}html body #chat .msg.gasto{border-left:5px solid #e5534b!important}
+html body.claro #chat .msg::after{color:#4a5060!important}
+html body [data-q]{border:2px solid #2fbf8a!important}html body [data-q=Gasolina]{border-color:#e5534b!important}
+html body.claro #mic{background:#1f7a5a!important;color:#fff!important}
+html body #rod [data-q]{border:2px solid #2fbf8a!important}html body #rod [data-q=Gasolina]{border-color:#e5534b!important}
+html body.claro #chat .msg.ganho:not(.eu){border-left:5px solid #2fbf8a!important}html body.claro #chat .msg.gasto:not(.eu){border-left:5px solid #e5534b!important}
+html body.sembotoes [data-q]{display:none!important}
 </style>
 </head>
 <body class="chat">
@@ -186,7 +211,7 @@ body:not(.chat){padding-bottom:70px!important;box-sizing:border-box}
 </main>
 <main id="ext" hidden><div class="campos cx"><input id="busca" placeholder="Buscar" aria-label="Buscar"><button id="bk">Backup</button></div><div id="bkbox" class="cx" hidden><textarea id="bktxt" aria-label="Backup"></textarea><nav><button id="cop">Copiar</button><button id="rest">Restaurar texto colado</button></nav><small id="bkmsg"></small></div><div class="campos filtros"><button data-p="" class="on">Tudo</button><button data-p="hoje">Hoje</button><button data-p="semana">7 dias</button><button data-p="mes">Mês</button></div><div class="cx" id="lista"></div></main>
 <main id="con" hidden><div class="cx"><h2>Nova conta mensal</h2><div class="campos"><input id="cn" placeholder="Nome" aria-label="Nome"><input id="cv" inputmode="decimal" placeholder="Valor" aria-label="Valor"><input id="cd" inputmode="numeric" placeholder="Dia" aria-label="Dia do vencimento"><button id="cadd">Adicionar</button></div></div><div class="cx" id="contas"></div></main>
-<footer id="rod"><nav><button data-q="iupe">+ iupe</button><button data-q="Particular">+ Particular</button><button data-q="Gasolina">+ Gasolina</button></nav>
+<footer id="rod"><nav><button data-q="iupe">+ iupe</button><button data-q="Particular">+ Particular</button><button data-q="Gasolina">+ Combustível</button></nav>
 <form id="f"><input type="text" id="in" placeholder="Mensagem para o Zeca…" autocomplete="off" aria-label="Lançamento"><button type="button" id="mic" aria-label="Falar" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button><button aria-label="Enviar">➤</button></form></footer>
 <button type="button" id="voltar">‹ Voltar à conversa</button>
 <div id="tabs"><button data-t="chat" class="on">Conversa</button><button data-t="res">Resumo</button><button data-t="ext">Extrato</button><button data-t="con">Contas</button></div>
@@ -317,6 +342,7 @@ function cartao(i,aviso){
   if(i.t==='r'){const x=reserva()[0];if(x)aviso+='\n'+x;}
   const d=diz((i.t==='r'?um(['Boa! 💪 Entrou ','Show! Anotei ','Mandou bem! +','Cha-ching! 🤑 Caiu ','Passageiro feliz, caixa também: +']):um(['Anotado: ','Lá se vão ','Ai, minha carteira! 😅 Saiu ','Beleza, saiu ']))+brl(i.v)+' · '+i.cat+(i.d!==data()?' · '+i.d.split('-').reverse().join('/'):''));
   el('i','✓',d);
+  d.classList.add(i.t==='r'?'ganho':'gasto');
   const u=aviso.trim()?diz(aviso.trim()):d;
   botoes(u,[['Desfazer',()=>comando('desfazer')],['Mudar categoria',()=>categoria(i)],['Ver hoje',()=>comando('hoje')]]);
 }
@@ -408,9 +434,15 @@ const IA=window.claude&&window.claude.use?window.claude.use('sample').catch(()=>
 const AJUDA='Exemplos:\nfechar o dia\niupe 25\nalmoço 18\niupe 25 e gasolina 50\nquanto fiz hoje\ngastei 50 gasolina\nzerar saldo\nmeu saldo é 200\napaga o almoço\nmuda a gasolina para 60\nminha meta é 250\nconta aluguel 900 dia 5\npaguei o aluguel\nquanto gastei com alimentação?\ndesfazer\napagar tudo';
 function lancar(txt){
   const i=ler(txt);
+  if(i&&/^(se|quanto|quantos|quando|qual|quais|como|sera|posso|da pra)\b|\?\s*$/.test(norm(txt).trim())){diz('Isso parece uma pergunta que ainda não sei responder. Não anotei nada. Escreva "comandos" para ver o que eu entendo.');return}
   if(i&&/recarg/.test(norm(txt))&&/\biupe\b/.test(norm(txt))){i.t='g';i.cat='Recarga iupe'}
   if(!i){diz('Não entendi. Escreva "ajuda" para ver exemplos.');return}
-  const anotar=()=>{guardar(foto());const m=i.t==='g'&&i.cat==='Combustível'?marcar('abastecimento','abastecimento',true):'';i.ts=Date.now();itens.push(i);cartao(i,(salvar()?'':'\nNão consegui salvar. Copie um backup.')+(m?'\n'+m:''));topo()};
+  // "gastei 50 na padaria" cria a categoria Padaria
+  if(i.t==='g'&&!/^(Combustível|Recarga iupe)$/.test(i.cat)&&/gast|paguei|compr/.test(norm(txt))){
+    const l=txt.match(/(?:^|\s)(?:na|no)\s+([A-Za-zÀ-ú][A-Za-zÀ-ú ]{1,25}?)(?=\s+(?:essa|esta|nessa|nesta|esse|este|nesse|neste|hoje|ontem|anteontem|agora|da semana)(?:\s|$)|\s*\d|\s*[.!]?\s*$)/i);
+    if(l&&!/^(cartao|pix|dinheiro|debito|credito|semana|mes|dia)\b/.test(norm(l[1]))){const x=l[1].trim().toLowerCase();i.cat=x.charAt(0).toUpperCase()+x.slice(1)}
+  }
+  const anotar=()=>{guardar(foto());const m=i.t==='g'&&i.cat==='Combustível'?marcar('abastecimento','abastecimento',true):'';const rec=i.cat==='Recarga iupe'?(desdeRecarga()||'📲 Primeira recarga marcada. Na próxima eu mostro o lucro.'):'';i.ts=Date.now();itens.push(i);cartao(i,(salvar()?'':'\nNão consegui salvar. Copie um backup.')+(m?'\n'+m:'')+(rec?'\n'+rec:''));topo()};
   if(i.cat!=='Outros'||/gast|paguei|pagar|compr|abasteci|despesa|taxa|ganhei|recebi|entrou|\bfiz\b|faturei/.test(norm(txt)))return anotar();
   const d=diz('Não entendi bem "'+txt+'". '+brl(i.v)+' é ganho ou gasto?'), esc=t=>()=>{i.t=t;anotar()};
   botoes(d,[['Ganho',esc('r')],['Gasto',esc('g')],['Cancelar',()=>diz('Ok, não anotei nada.')]]).classList.add('fixo');
@@ -564,21 +596,146 @@ function verLista(){
 function comandos(){
   const p=Object.entries(cfg.palavras||{}).map(([a,b])=>a+' = '+b);
   diz([
-  '💰 DINHEIRO','iupe 25','recarga iupe 20','particular 30','gasolina 50','almoço 18','quero fazer 200 hoje','quanto fiz hoje','fechar o dia','comparar','reserva','desfazer','apagar tudo',
+  '💰 DINHEIRO','iupe 25','recarga iupe 20','particular 30','gasolina 50','almoço 18','quero fazer 200 hoje','quanto fiz hoje','quanto falta pra meta','quanto falta pagar','maior gasto','melhor dia','que dia é hoje','quanto fiz desde a recarga','próximos feriados','limpar lista','quanto entrou hoje','quanto gastei na semana','quanto gastei em restaurante esse mês','quanto sobrou no mês','quanto entra por mês','quanto sobra por dia','gráfico de melhores dias','gráfico de dias da semana','gráfico de gastos','gráfico de ganhos','quais dias mais gastei com combustível','fechar o dia','comparar','reserva','desfazer','apagar tudo',
   '','🧾 SALDO E CONTAS','meu saldo','zerar saldo','meu saldo é 200','conta aluguel 900 dia 5','paguei o aluguel',
   '','📌 AVISOS','abasteci agora','troquei o óleo','lavei o carro','calibrei os pneus',
   '','📅 DIA A DIA','meu dia','lembrete comprar carne às 18h','lembrete tomar vitamina todo dia às 8h','meus lembretes','lista arroz, leite','minha lista',
   '','🧠 PALAVRAS','aprender posto = gasolina','esquecer posto','minhas palavras',
-  '','📱 TELAS','me mostre as contas','me mostre o extrato','me mostre o resumo',
-  '','🤖 ZECA','mudar voz','piada','estou cansado',
+  '','📱 TELAS','me mostre as contas','me mostre o extrato','extrato da padaria','gastei 50 na padaria','me mostre o resumo',
+  '','🤖 ZECA','mudar voz','limpar conversa','esconder botões','mostrar botões','modo claro','modo escuro','modo automático','piada','estou cansado',
   ...(p.length?['','✏️ SUAS PALAVRAS',...p]:[])
   ].join('\n'));
+}
+function grafico(porDia,liquido){
+  const hoje=new Date(), pts=[];
+  for(let k=porDia?6:5;k>=0;k--){
+    const d=porDia?new Date(hoje.getFullYear(),hoje.getMonth(),hoje.getDate()-k):new Date(hoje.getFullYear(),hoje.getMonth()-k,1);
+    const ch=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+(porDia?'-'+String(d.getDate()).padStart(2,'0'):'');
+    const l=itens.filter(i=>i.d.startsWith(ch));
+    if(l.length||pts.length)pts.push({n:d.toLocaleDateString('pt-BR',porDia?{day:'2-digit',month:'2-digit'}:{month:'short'}).replace('.',''),v:soma(l,'r')-(liquido?soma(l,'g'):0)});
+  }
+  if(!pts.length)return diz('Ainda não há lançamentos para montar o gráfico.');
+  const tot=pts.reduce((a,p)=>a+p.v,0), un=porDia?'dia':'mês';
+  const d=diz('📈 '+(liquido?'Sobra':'Entra')+' em média '+brl(Math.round(tot/pts.length*100)/100)+' por '+un+'\nTotal: '+brl(tot)+(liquido?' (já sem todos os gastos)':'')+'\nO '+un+' atual ainda não fechou.');
+  const max=Math.max(0,...pts.map(p=>p.v)), min=Math.min(0,...pts.map(p=>p.v)), amp=max-min||1;
+  const X=i=>pts.length===1?150:20+i*260/(pts.length-1), Y=v=>10+(max-v)*90/amp;
+  d.insertAdjacentHTML('beforeend','<svg viewBox="0 0 300 125" role="img" aria-label="Gráfico por '+un+'" style="display:block;width:100%;min-width:240px;margin-top:8px"><line x1="10" x2="290" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="#3b4154"/><polyline fill="none" stroke="#7ef0c3" stroke-width="3" points="'+pts.map((p,i)=>X(i)+','+Y(p.v)).join(' ')+'"/>'+pts.map((p,i)=>'<circle cx="'+X(i)+'" cy="'+Y(p.v)+'" r="4" fill="#7ef0c3"/><text x="'+X(i)+'" y="120" font-size="10" text-anchor="middle" fill="#9aa0ae">'+p.n+'</text>').join('')+'</svg>');
+  d.scrollIntoView({block:'end'});
+}
+function quanto(o,quando){
+  const ini=new Date();if(quando==='semana')ini.setDate(ini.getDate()-6);
+  const dia=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const l=itens.filter(i=>quando==='hoje'?i.d===data():quando==='ontem'?i.d===data(1):quando==='mes'?i.d.startsWith(data().slice(0,7)):i.d>=dia(ini)&&i.d<=data());
+  const r=soma(l,'r'), g=soma(l,'g'), q={hoje:'Hoje',ontem:'Ontem',semana:'Nos últimos 7 dias',mes:'Neste mês'}[quando];
+  diz(q+(/entrou|ganhei|recebi|ganhos/.test(o)?' entrou '+brl(r):/saiu|gastei|gastos/.test(o)?' saiu '+brl(g):' sobrou '+brl(Math.round((r-g)*100)/100)+' (entrou '+brl(r)+', saiu '+brl(g)+')')+'.');
+}
+function quantoEm(verbo,que,quando){
+  const tipo=/gastei|paguei/.test(verbo)?'g':'r', ini=new Date();ini.setDate(ini.getDate()-6);
+  const dia=ini.getFullYear()+'-'+String(ini.getMonth()+1).padStart(2,'0')+'-'+String(ini.getDate()).padStart(2,'0');
+  const alias={gasolina:'combustivel',etanol:'combustivel',alcool:'combustivel',comida:'alimentacao'}[que]||que;
+  const l=itens.filter(i=>i.t===tipo&&(quando==='hoje'?i.d===data():quando==='ontem'?i.d===data(1):quando==='mes'?i.d.startsWith(data().slice(0,7)):i.d>=dia&&i.d<=data())&&(norm(i.cat)===alias||norm(i.desc||'').includes(que)||norm(i.cat).includes(que)));
+  const q={hoje:'Hoje',ontem:'Ontem',semana:'Nos últimos 7 dias',mes:'Neste mês'}[quando];
+  diz(l.length?q+' você '+(tipo==='g'?'gastou ':'ganhou ')+brl(soma(l,tipo))+' com '+que+' ('+l.length+(l.length>1?' lançamentos':' lançamento')+').':q+' não achei nada de \"'+que+'\".');
+}
+function feriados(){
+  const pascoa=y=>{const a=y%19,b=Math.floor(y/100),c=y%100,h=(19*a+b-Math.floor(b/4)-Math.floor((b-Math.floor((b+8)/25)+1)/3)+15)%30,l=(32+2*(b%4)+2*Math.floor(c/4)-h-c%4)%7,m=Math.floor((a+11*h+22*l)/451),x=h+l-7*m+114;return new Date(y,Math.floor(x/31)-1,x%31+1)};
+  const hoje=new Date();hoje.setHours(0,0,0,0);
+  const L=[];
+  [hoje.getFullYear(),hoje.getFullYear()+1].forEach(y=>{
+    const p=pascoa(y), rel=k=>new Date(y,p.getMonth(),p.getDate()+k), fx=(m,d)=>new Date(y,m-1,d);
+    L.push([fx(1,1),'Ano-Novo'],[rel(-47),'Carnaval (facultativo)'],[rel(-2),'Paixão de Cristo'],[fx(4,21),'Tiradentes'],[fx(5,1),'Dia do Trabalho'],[rel(60),'Corpus Christi (facultativo)'],[fx(9,7),'Independência'],[fx(10,12),'N. Sra. Aparecida'],[fx(11,2),'Finados'],[fx(11,15),'Proclamação da República'],[fx(11,20),'Consciência Negra'],[fx(12,25),'Natal']);
+  });
+  diz('🎉 Próximos feriados:\n'+L.filter(x=>x[0]>=hoje).sort((a,b)=>a[0]-b[0]).slice(0,5).map(([d,nome])=>{const f=Math.round((d-hoje)/864e5);return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' ('+d.toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','')+') '+nome+' · '+(f?'em '+f+(f>1?' dias':' dia'):'é hoje')}).join('\n')+'\nNacionais; os municipais não estão incluídos.');
+}
+function desdeRecarga(){
+  const u=itens.filter(i=>i.cat==='Recarga iupe'&&i.t==='g').sort((a,b)=>a.d.localeCompare(b.d)||(a.ts||0)-(b.ts||0)).pop();
+  if(!u)return '';
+  const r=soma(itens.filter(i=>i.t==='r'&&i.cat==='iupe'&&(i.d>u.d||(i.d===u.d&&(i.ts||0)>=(u.ts||0)))),'r');
+  return '📲 Desde a última recarga ('+u.d.slice(8)+'/'+u.d.slice(5,7)+'):\nCorridas do iupe: '+brl(r)+'\nRecarga: − '+brl(u.v)+'\nLucro: '+brl(Math.round((r-u.v)*100)/100)+'\n(Particular não entra.)';
+}
+function diasDe(l){
+  const d={};l.forEach(i=>d[i.d]=(d[i.d]||0)+i.v);
+  return Object.entries(d).sort((a,b)=>b[1]-a[1]||b[0].localeCompare(a[0])).map(([k,v])=>k.slice(8)+'/'+k.slice(5,7)+' · '+brl(v));
+}
+function barras(qual,semana){
+  const ini=new Date();ini.setDate(ini.getDate()-6);
+  const de=ini.getFullYear()+'-'+String(ini.getMonth()+1).padStart(2,'0')+'-'+String(ini.getDate()).padStart(2,'0');
+  const porSemana=qual==='dias da semana', gasto=/gasto|despesa|categoria/.test(qual);
+  const l=itens.filter(i=>i.t===(gasto?'g':'r')&&(porSemana||(semana?i.d>=de:i.d.startsWith(data().slice(0,7)))));
+  const soma_={};l.forEach(i=>{const k=porSemana?['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'][new Date(i.d+'T12:00').getDay()]:qual==='melhores dias'?i.d.slice(8)+'/'+i.d.slice(5,7):i.cat;soma_[k]=(soma_[k]||0)+i.v});
+  const top=Object.entries(soma_).sort((a,b)=>b[1]-a[1]).slice(0,7);
+  if(!top.length)return diz('Ainda não há lançamentos para esse gráfico.');
+  const titulo=porSemana?'Ganhos por dia da semana (tudo)':(qual==='melhores dias'?'Melhores dias':gasto?'Gastos por categoria':'Ganhos por fonte')+(semana?' (7 dias)':' (mês)');
+  const d=diz('📊 '+titulo);
+  top.forEach(([k,v])=>{const x=el('div','',d);x.style.cssText='min-width:230px;margin-top:8px';const c=el('div','',x);c.style.cssText='display:flex;justify-content:space-between;gap:10px';el('span',k,c);el('b',brl(v),c);const bar=el('div','',x);bar.style.cssText='height:8px;border-radius:8px;width:'+Math.max(4,v/top[0][1]*100)+'%;background:'+(gasto?'#e5534b':'#2fbf8a');
+    if(!porSemana&&qual!=='melhores dias'){
+      x.setAttribute('role','button');x.tabIndex=0;x.style.cursor='pointer';c.firstChild.textContent=k+' ▾';x.onkeydown=y=>{if(y.key==='Enter')x.click()};
+      x.onclick=()=>{const a=x.querySelector('.dias');if(a)return a.remove();const det=el('div',diasDe(l.filter(i=>i.cat===k)).join('\n'),x,'dias');det.style.cssText='white-space:pre-line;font-weight:400;padding:6px 0 2px';x.scrollIntoView({block:'nearest'})};
+    }
+  });
+  if(!porSemana&&qual!=='melhores dias')el('small','Toque para ver os dias.',d);
+  d.scrollIntoView({block:'end'});
 }
 function assistente(t){
   const n=norm(t).trim();let m;
   if(m=n.match(/^(?:zeca,? )?(?:(?:me )?(?:mostr[ae]r?|abr[aei]r?|ver?)(?: me)? )?(?:(?:a|o|as|os|minhas?|meus?) )?(?:aba (?:de |das? )?)?(contas|extrato|resumo)[.!?]?$/)){
     diz(t,true);document.querySelector('[data-t='+{contas:'con',extrato:'ext',resumo:'res'}[m[1]]+']').click();return true}
   if(/^(comandos|(me )?(mostr[ae]r? )?(os |todos os )?(comandos|palavras e comandos)|todas as palavras e comandos|ajuda)[.!?]?$/.test(n)){diz(t,true);comandos();return true}
+  if((m=n.match(/^(?:(?:me )?(?:mostr[ae]r? )?(?:o |um )?)?grafico (?:de |dos |das |por )?(melhores dias|dias da semana|gastos?|despesas|ganhos?|categorias)(?: da semana| do mes)?[.!?]?$/))){diz(t,true);barras(m[1],/da semana$|da semana[.!?]$/.test(n)&&m[1]!=='dias da semana');return true}
+  if(/^(quanto (eu )?(entra|entrou|ganho|ganhei|faco|fiz|sobra|sobrou|tiro|tirei)\b.*\bpor (mes|dia)\b|(me )?(mostr[ae]r? )?(o )?grafico)/.test(n)){
+    diz(t,true);grafico(/por dia/.test(n),/\bsem\b|liquido|sobr|descontando|limpo/.test(n));return true}
+  if((m=n.match(/^(?:e )?(?:quanto (?:que )?(?:eu )?(entrou|ganhei|recebi|saiu|gastei|sobrou|fiz)|(ganhos|gastos))(?: de| da| do| no| na| nesse| neste| nessa| nesta| essa| esta| esse| este)?(?: (hoje|ontem|semana|mes))?\s*\??$/))&&!(n.startsWith('quanto fiz'))){
+    diz(t,true);quanto(m[1]||m[2],m[3]||'hoje');return true}
+  {
+    const nums={um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,dez:10,quinze:15,vinte:20,trinta:30};
+    const f=n.replace(/\b(um|uma|dois|duas|tres|quatro|cinco|seis|sete|dez|quinze|vinte|trinta)\b/g,w=>nums[w]), dias={dia:1,semana:7,mes:30,ano:365};
+    const taxa=f.match(/(?:r\$ ?)?(\d[\d.,]*)(?: reais| conto)? (?:por|ao|a cada) (dia|semana|mes)\b/);
+    if(taxa&&/^(se|quanto|quantos|em quanto|fazendo|ganhando|guardando|em \d)/.test(f)){
+      const v=num(taxa[1]), resto=f.replace(taxa[0],' '), pz=resto.match(/(\d+) (dia|semana|mes|ano)/), alvo=resto.match(/(?:r\$ ?)?(\d[\d.,]*)/);
+      const porDia=v/dias[taxa[2]];
+      if(v>0&&pz){diz(t,true);const tot=Math.round(porDia*dias[pz[2]]*pz[1]*100)/100;diz('Fazendo '+brl(v)+' por '+(taxa[2]==='mes'?'mês':taxa[2])+', em '+pz[1]+' '+(pz[2]==='mes'?(+pz[1]>1?'meses':'mês'):pz[2]+(+pz[1]>1?'s':''))+' dá cerca de '+brl(tot)+', sem descontar gastos. 🧮');return true}
+      if(v>0&&alvo&&num(alvo[1])>0){diz(t,true);diz('Para juntar '+brl(num(alvo[1]))+' leva cerca de '+Math.ceil(num(alvo[1])/porDia)+' dias, sem descontar gastos. 🧮');return true}
+    }
+  }
+  {
+    const f=n.replace(/\b(um|uma)\b/g,'1').replace(/\bduas\b|\bdois\b/g,'2');
+    const alvo=f.match(/^(?:eu )?(?:preciso|quero|tenho que|pra|para|como)\b.*?(?:r\$ ?)?(\d[\d.]*(?:,\d+)?)(?: reais| conto)?/), pz=f.match(/(?:em|ate|daqui a) (\d+) (dia|semana|mes)/);
+    if(alvo&&pz&&/(quanto|por dia)/.test(f)&&num(alvo[1])>0&&+pz[1]>0){diz(t,true);
+      const total=num(alvo[1]), d=pz[1]*{dia:1,semana:7,mes:30}[pz[2]];
+      diz('Para juntar '+brl(total)+' em '+d+(d>1?' dias':' dia')+', faça '+brl(Math.ceil(total/d*100)/100)+' por dia, sem contar os gastos. 🎯');return true}
+  }
+  if(m=n.match(/^(?:e )?quanto (?:que )?(?:eu )?(gastei|paguei|ganhei|fiz|recebi) (?:em|com|no|na|nos|nas|de|do|da) (.+?)(?: (?:n?(?:ess|est)[ea] |n[oa] |de )?(hoje|ontem|semana|mes))?\s*\??$/)){
+    if(!/^(semana|mes|hoje|ontem|ess[ea]|est[ea])\b/.test(m[2])){diz(t,true);quantoEm(m[1],m[2],m[3]||'mes');return true}
+  }
+  if(m=t.trim().match(/^(?:me )?(?:mostr[ae] )?(?:o )?extrato (?:da|do|de) (.+?)[.!?]?$/i)){
+    diz(t,true);document.querySelector('[data-t=ext]').click();filtro=null;periodo='';editando=null;$('busca').value=m[1];render();return true}
+  {
+    const q=n.replace(/[?!.]+$/,''), mes=()=>itens.filter(i=>i.d.startsWith(data().slice(0,7))), br=d=>d.slice(8)+'/'+d.slice(5,7);
+    const diga=x=>{diz(t,true);diz(x);return true};
+    if(/^(quanto )?(falta|tenho que|devo) pagar( (de |das )?contas)?( esse mes| este mes)?$|^contas pendentes$/.test(q)){
+      const p=cfg.contas.filter(c=>!mes().some(i=>i.conta===c.id));
+      return diga(p.length?'🧾 Falta pagar '+brl(p.reduce((a,c)=>a+c.v,0))+':\n'+p.map(c=>c.n+' '+brl(c.v)+', dia '+c.dia).join('\n'):'Nenhuma conta cadastrada em aberto neste mês.')}
+    if(/^(qual (foi )?)?(o )?(meu )?maior gasto( do mes| desse mes| deste mes)?$/.test(q)){
+      const x=mes().filter(i=>i.t==='g').sort((a,b)=>b.v-a.v)[0];
+      return diga(x?'Seu maior gasto do mês foi '+brl(x.v)+' em '+x.cat+', dia '+br(x.d)+'.':'Nenhum gasto neste mês.')}
+    if(/^(qual (foi )?)?(o )?(meu )?melhor dia( do mes| desse mes| deste mes)?$/.test(q)){
+      const d={};mes().filter(i=>i.t==='r').forEach(i=>d[i.d]=(d[i.d]||0)+i.v);const x=Object.entries(d).sort((a,b)=>b[1]-a[1])[0];
+      return diga(x?'🏆 Melhor dia do mês: '+br(x[0])+', com '+brl(x[1])+' de ganhos.':'Nenhum ganho neste mês.')}
+    if(/^quanto falta (pra|para) (a |minha )?meta$/.test(q)){
+      const falta=Math.round((cfg.meta-liqDia(data()))*100)/100;
+      return diga(!cfg.meta?'Você ainda não tem meta. Diga: quero fazer 200 hoje':falta>0?'🎯 Faltam '+brl(falta)+' para a meta.':'🎉 Meta batida!')}
+    if(/^(que (dia|horas?) (e|sao)( hoje| agora)?|que dia e hoje)$/.test(q))return diga('📅 '+new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})+', '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'.');
+    if(/^(limpar|apagar|zerar) (a )?lista$/.test(q)){guardar(foto());cfg.lista=[];salvar();return diga('🛒 Lista vazia.')}
+  }
+  if(/^((quais?( sao| e)? )?(o |os )?(proximos? )?feriados?( nacionais)?|quando e o proximo feriado|(me )?mostr[ae] (os )?(proximos )?feriados)\s*[?!.]*$/.test(n)){diz(t,true);feriados();return true}
+  if(/^(quanto (eu )?(fiz|ganhei|lucrei|sobrou)|qual (o )?(meu )?lucro|lucro)( desde)?( a| da)?( ultima)? recarga( do iupe)?\s*[?!.]*$/.test(n)){diz(t,true);diz(desdeRecarga()||'Ainda não há recarga lançada.');return true}
+  if(m=n.match(/^(?:(?:modo|tema) )(claro|escuro|automatico)[.!]?$/)){diz(t,true);cfg.tema=m[1]==='automatico'?'auto':m[1];salvar();tema();diz('Tema '+(m[1]==='automatico'?'automático: claro das 6h às 18h.':m[1]+'.'));return true}
+  if(m=n.match(/^(esconde|esconder|oculta|ocultar|mostra|mostrar|mostre|exibir)(?: me)?(?: os| meus)? botoes[.!]?$/)){diz(t,true);cfg.semBotoes=/^(esc|ocu)/.test(m[1]);salvar();botoesRapidos();diz(cfg.semBotoes?'Botões escondidos. Para voltar: mostrar botões.':'Botões de volta.');return true}
+  if(/^(limpar?|limpa|apagar?|apaga)( (a |as )?(conversas?|tela|chat))[.!]?$|^limpar?[.!]?$/.test(n)){$('chat').replaceChildren();diz('🧹 Conversa limpa. Seus lançamentos continuam guardados.');return true}
+  if(m=n.match(/^(?:em )?(?:quais?|que) (?:foram )?(?:os )?dias? (?:que )?(?:eu )?(?:mais )?(gastei|ganhei|fiz)(?: mais)?(?: (?:com|em|no|na|de|do|da) (.+?))?(?: (?:esse|este|nesse|neste|no) mes)?\s*[?!.]*$/)){
+    diz(t,true);const tipo=m[1]==='gastei'?'g':'r', que=m[2]&&({gasolina:'combustivel'}[m[2]]||m[2]);
+    const l=itens.filter(i=>i.t===tipo&&i.d.startsWith(data().slice(0,7))&&(!que||norm(i.cat).includes(que)||norm(i.desc||'').includes(que)));
+    diz(l.length?'📅 Dias em que você mais '+(tipo==='g'?'gastou':'ganhou')+(m[2]?' com '+m[2]:'')+' no mês:\n'+diasDe(l).slice(0,7).join('\n'):'Não achei lançamentos para isso neste mês.');return true}
   if(/^(meu dia|resumo do dia|o que tenho (pra|para) hoje)\??$/.test(n)){diz(t,true);meuDia();return true}
   if(/^(minha lista|lista|lista de compras)$/.test(n)){diz(t,true);verLista();return true}
   if(m=t.trim().match(/^(?:(?:anota|coloca|p[õo]e|adiciona) na lista|lista)\s*[:,-]?\s+(.+)$/i)){
@@ -587,6 +744,13 @@ function assistente(t){
   return false;
 }
 setTimeout(()=>{const h=data();if(cfg.diaResumo!==h){cfg.diaResumo=h;salvar();meuDia()}},1500);
+function tema(){
+  const t=cfg.tema||'auto', h=new Date().getHours(), claro=t==='claro'||(t==='auto'&&h>=6&&h<18);
+  document.body.classList.toggle('claro',claro);
+}
+setTimeout(tema);setInterval(tema,60000);
+function botoesRapidos(){document.body.classList.toggle('sembotoes',!!cfg.semBotoes);if(cfg.semBotoes)marcar2('')}
+setTimeout(botoesRapidos);
 function humor(){$('robo').classList.toggle('sono',new Date().getHours()<5)}
 humor();setInterval(humor,60000);
 function festejar(){const r=$('robo');r.classList.remove('sono','pula','festa');void r.getBoundingClientRect();r.classList.add('festa');setTimeout(()=>{r.classList.remove('festa');humor()},3700)}
@@ -705,7 +869,7 @@ $('f').onsubmit=e=>{
   if(rapido&&m){
     const v=num(m[1]), q=rapido;
     if(!(v>0)){diz('Valor inválido.');return}
-    const anota=(tipo,cat)=>{guardar(foto());const comb=cat==='Combustível'?marcar('abastecimento','abastecimento',true):'';const n={v,t:tipo,cat,desc:cat,d:data(),ts:Date.now()};itens.push(n);cartao(n,(salvar()?'':'\nNão consegui salvar. Copie um backup.')+(comb?'\n'+comb:''));topo()};
+    const anota=(tipo,cat)=>{guardar(foto());const comb=cat==='Combustível'?marcar('abastecimento','abastecimento',true):'';const rec=cat==='Recarga iupe'?(desdeRecarga()||'📲 Primeira recarga marcada. Na próxima eu mostro o lucro.'):'';const n={v,t:tipo,cat,desc:cat,d:data(),ts:Date.now()};itens.push(n);cartao(n,(salvar()?'':'\nNão consegui salvar. Copie um backup.')+(comb?'\n'+comb:'')+(rec?'\n'+rec:''));topo()};
     marcar2('');
     if(q==='Gasolina')return anota('g','Combustível');
     if(q!=='iupe')return anota('r',q);
