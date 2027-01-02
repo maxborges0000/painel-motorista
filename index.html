@@ -269,6 +269,7 @@ function topo(){
   $('hoje').textContent='Hoje: entrou '+brl(soma(h,'r'))+', saiu '+brl(soma(h,'g'));
    const l=Math.round((soma(h,'r')-soma(h,'g'))*100)/100;$('liq').textContent=brl(l);$('liq').classList.toggle('neg',l<0);
 }
+let ultimaFala='';
 let fila=0, voz=true;
 try{voz=localStorage.getItem(KEY+'_voz')!=='0'}catch(e){}
 const TONS=[['normal',1,1.1],['grossa',.6,1],['fina',1.6,1.15],['robô',.3,.95]];
@@ -291,6 +292,9 @@ function diz(t,eu){
   const d=document.createElement('div');d.className='msg'+(eu?' eu':'');d.textContent=t;d.dataset.h=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
   $('chat').append(d);$('chat').scrollTop=1e9;
   if(eu)return d;
+  if(ultimaFala&&/^(Não entendi\. |Isso parece uma pergunta)/.test(t)){const fala=ultimaFala;ultimaFala='';
+    cfg.naoEntendi=[...new Set([...(cfg.naoEntendi||[]),fala])].slice(-30);salvar();
+    setTimeout(()=>botoes(d,[['Ensinar essa frase',()=>ensinarFrase(fala)]]).classList.add('fixo'));}
   falar(t);
   const agora=Date.now(), ini=Math.max(agora,fila), dur=Math.min(1500,350+t.length*7);fila=ini+dur;
   d.classList.add('digitando','espera');
@@ -442,7 +446,7 @@ function lancar(txt){
     const l=txt.match(/(?:^|\s)(?:na|no)\s+([A-Za-zÀ-ú][A-Za-zÀ-ú ]{1,25}?)(?=\s+(?:essa|esta|nessa|nesta|esse|este|nesse|neste|hoje|ontem|anteontem|agora|da semana)(?:\s|$)|\s*\d|\s*[.!]?\s*$)/i);
     if(l&&!/^(cartao|pix|dinheiro|debito|credito|semana|mes|dia)\b/.test(norm(l[1]))){const x=l[1].trim().toLowerCase();i.cat=x.charAt(0).toUpperCase()+x.slice(1)}
   }
-  const anotar=()=>{guardar(foto());const m=i.t==='g'&&i.cat==='Combustível'?marcar('abastecimento','abastecimento',true):'';const rec=i.cat==='Recarga iupe'?(desdeRecarga()||'📲 Primeira recarga marcada. Na próxima eu mostro o lucro.'):'';i.ts=Date.now();itens.push(i);cartao(i,(salvar()?'':'\nNão consegui salvar. Copie um backup.')+(m?'\n'+m:'')+(rec?'\n'+rec:''));topo()};
+  const anotar=()=>{guardar(foto());const m=i.t==='g'&&i.cat==='Combustível'?(marcar('abastecimento','abastecimento',true)+'\n🛣️ Quantos km rodou? Diga: rodei 180 km').trim():'';const rec=i.cat==='Recarga iupe'?(desdeRecarga()||'📲 Primeira recarga marcada. Na próxima eu mostro o lucro.'):'';i.ts=Date.now();itens.push(i);cartao(i,(salvar()?'':'\nNão consegui salvar. Copie um backup.')+(m?'\n'+m:'')+(rec?'\n'+rec:''));topo()};
   if(i.cat!=='Outros'||/gast|paguei|pagar|compr|abasteci|despesa|taxa|ganhei|recebi|entrou|\bfiz\b|faturei/.test(norm(txt)))return anotar();
   const d=diz('Não entendi bem "'+txt+'". '+brl(i.v)+' é ganho ou gasto?'), esc=t=>()=>{i.t=t;anotar()};
   botoes(d,[['Ganho',esc('r')],['Gasto',esc('g')],['Cancelar',()=>diz('Ok, não anotei nada.')]]).classList.add('fixo');
@@ -530,7 +534,7 @@ function ensinar(t){
   const n=norm(t).trim(), p=cfg.palavras||{};let m;
   const grava=()=>{cfg.palavras=p;return salvar()};
   if((m=n.match(/^aprend(?:e|er|a)(?: que)? (.+?)\s*(?:=| significa | e )\s*(.+)$/))){
-    diz(t,true);guardar(foto());p[m[1]]=m[2];diz(grava()?'🧠 Aprendi: quando você disser "'+m[1]+'", vou entender "'+m[2]+'".':'Não consegui salvar.');return true}
+    diz(t,true);guardar(foto());p[m[1]]=m[2];cfg.naoEntendi=(cfg.naoEntendi||[]).filter(f=>norm(f).trim()!==m[1]);diz(grava()?'🧠 Aprendi: quando você disser "'+m[1]+'", vou entender "'+m[2]+'".':'Não consegui salvar.');return true}
   if((m=n.match(/^(?:esquece|esquecer|esqueca) (?:a palavra )?(.+)$/))&&Object.hasOwn(p,m[1])){
     diz(t,true);guardar(foto());delete p[m[1]];grava();diz('Esqueci "'+m[1]+'".');return true}
   if(/^(minhas palavras|palavras)$/.test(n)){
@@ -598,9 +602,9 @@ function comandos(){
   diz([
   '💰 DINHEIRO','iupe 25','recarga iupe 20','particular 30','gasolina 50','almoço 18','quero fazer 200 hoje','quanto fiz hoje','quanto falta pra meta','quanto falta pagar','maior gasto','melhor dia','que dia é hoje','quanto fiz desde a recarga','próximos feriados','limpar lista','quanto entrou hoje','quanto gastei na semana','quanto gastei em restaurante esse mês','quanto sobrou no mês','quanto entra por mês','quanto sobra por dia','gráfico de melhores dias','gráfico de dias da semana','gráfico de gastos','gráfico de ganhos','quais dias mais gastei com combustível','fechar o dia','comparar','reserva','desfazer','apagar tudo',
   '','🧾 SALDO E CONTAS','meu saldo','zerar saldo','meu saldo é 200','conta aluguel 900 dia 5','paguei o aluguel',
-  '','📌 AVISOS','abasteci agora','troquei o óleo','lavei o carro','calibrei os pneus',
+  '','📌 AVISOS','abasteci agora','rodei 180 km','km 45230','levantamento','troquei o óleo','lavei o carro','calibrei os pneus',
   '','📅 DIA A DIA','meu dia','lembrete comprar carne às 18h','lembrete tomar vitamina todo dia às 8h','meus lembretes','lista arroz, leite','minha lista',
-  '','🧠 PALAVRAS','aprender posto = gasolina','esquecer posto','minhas palavras',
+  '','🧠 PALAVRAS','aprender posto = gasolina','esquecer posto','minhas palavras','treinar',
   '','📱 TELAS','me mostre as contas','me mostre o extrato','extrato da padaria','gastei 50 na padaria','me mostre o resumo',
   '','🤖 ZECA','mudar voz','limpar conversa','esconder botões','mostrar botões','modo claro','modo escuro','modo automático','piada','estou cansado',
   ...(p.length?['','✏️ SUAS PALAVRAS',...p]:[])
@@ -676,6 +680,21 @@ function barras(qual,semana){
   if(!porSemana&&qual!=='melhores dias')el('small','Toque para ver os dias.',d);
   d.scrollIntoView({block:'end'});
 }
+function levantamento(valor,painel){
+  const f=itens.filter(i=>i.t==='g'&&i.cat==='Combustível').sort((a,b)=>a.d.localeCompare(b.d)||(a.ts||0)-(b.ts||0));
+  let km=valor;
+  if(painel){const ant=cfg.odo;guardar(foto());cfg.odo=valor;salvar();
+    if(!ant)return diz('📍 Painel anotado: '+valor+' km. No próximo abastecimento diga o km de novo.');
+    km=valor-ant;if(!(km>0&&km<3000))return diz('Esse km não bate com o anterior ('+ant+'). Guardei o novo.');
+  }else guardar(foto());
+  // se o abastecimento de agora já foi lançado, o tanque rodado é o anterior
+  const ult=f[f.length-1], atual=ult&&Date.now()-(ult.ts||0)<18e5?ult:null, ant=atual?f[f.length-2]:ult;
+  if(!ant)return diz('Anotei '+km+' km. Preciso de um abastecimento anterior para fazer a conta: na próxima eu mostro.');
+  const dep=(a,b)=>a.d>b.d||(a.d===b.d&&(a.ts||0)>=(b.ts||0));
+  const r=soma(itens.filter(i=>i.t==='r'&&dep(i,ant)&&!(atual&&dep(i,atual))),'r'), c=ant.v, por=v=>brl(Math.round(v/km*100)/100);
+  (cfg.tanques=cfg.tanques||[]).push({d:data(),km,r,c});cfg.tanques=cfg.tanques.slice(-20);salvar();
+  diz('🚗 Levantamento do tanque de '+ant.d.slice(8)+'/'+ant.d.slice(5,7)+':\nRodou: '+km+' km\nGanhos: '+brl(r)+'\nCombustível: − '+brl(c)+'\nSobrou: '+brl(Math.round((r-c)*100)/100)+'\n\nPor km: ganhou '+por(r)+', gastou '+por(c)+', lucro '+por(r-c)+'.');
+}
 function assistente(t){
   const n=norm(t).trim();let m;
   if(m=n.match(/^(?:zeca,? )?(?:(?:me )?(?:mostr[ae]r?|abr[aei]r?|ver?)(?: me)? )?(?:(?:a|o|as|os|minhas?|meus?) )?(?:aba (?:de |das? )?)?(contas|extrato|resumo)[.!?]?$/)){
@@ -736,6 +755,22 @@ function assistente(t){
     diz(t,true);const tipo=m[1]==='gastei'?'g':'r', que=m[2]&&({gasolina:'combustivel'}[m[2]]||m[2]);
     const l=itens.filter(i=>i.t===tipo&&i.d.startsWith(data().slice(0,7))&&(!que||norm(i.cat).includes(que)||norm(i.desc||'').includes(que)));
     diz(l.length?'📅 Dias em que você mais '+(tipo==='g'?'gastou':'ganhou')+(m[2]?' com '+m[2]:'')+' no mês:\n'+diasDe(l).slice(0,7).join('\n'):'Não achei lançamentos para isso neste mês.');return true}
+  if(/^(o que (voce|vc) nao entendeu|frases nao entendidas|treinar)[.!?]?$/.test(n)){diz(t,true);const L=cfg.naoEntendi||[];
+    if(!L.length){diz('Por enquanto não há frases para treinar. 🎓');return true}
+    botoes(diz('🎓 Toque numa frase e complete com o comando que ela quer dizer:\n(Para esvaziar: limpar treino)'),L.slice(-8).map(f=>[f,()=>ensinarFrase(f)])).classList.add('fixo');return true}
+  if(/^(qual (e )?(o )?)?(meu )?saldo( total| atual)?[?!.]*$/.test(n)){diz(t,true);topo();diz('💰 Saldo total: '+$('saldo').textContent+'.');return true}
+  if(/^limpar treino[.!]?$/.test(n)){diz(t,true);cfg.naoEntendi=[];salvar();diz('Treino zerado.');return true}
+  if(/^(levantamento|historico de km|levantamento de km)[.!?]?$/.test(n)){diz(t,true);const L=(cfg.tanques||[]).slice(-6);
+    diz(L.length?'🚗 Últimos tanques:\n'+L.map(x=>x.d.slice(8)+'/'+x.d.slice(5,7)+' · '+x.km+' km · lucro '+brl(Math.round((x.r-x.c)/x.km*100)/100)+'/km').join('\n'):'Ainda não há levantamento. Depois de abastecer, diga: rodei 180 km');return true}
+  {
+    const re=/(?:\be )?(?:\b(?:eu )?(?:rodei|andei) (\d[\d.]*) ?(?:km|quilometros)\b|\b(?:km|quilometragem|painel|odometro)(?: atual| do painel)?:? (\d[\d.]*)(?: ?km)?\b)/;
+    if(m=n.match(re)){
+      const painel=!m[1], v=Number((m[1]||m[2]).replace(/\./g,'')), resto=n.replace(m[0],' ').replace(/^[\s,e]+\b|[\s,]+(e)?\s*$/g,'').trim();
+      if(v>0){
+        if(/\d/.test(resto)){comando(resto);setTimeout(()=>levantamento(v,painel),2500)}else{diz(t,true);levantamento(v,painel)}
+        return true}
+    }
+  }
   if(/^(meu dia|resumo do dia|o que tenho (pra|para) hoje)\??$/.test(n)){diz(t,true);meuDia();return true}
   if(/^(minha lista|lista|lista de compras)$/.test(n)){diz(t,true);verLista();return true}
   if(m=t.trim().match(/^(?:(?:anota|coloca|p[õo]e|adiciona) na lista|lista)\s*[:,-]?\s+(.+)$/i)){
@@ -751,6 +786,7 @@ function tema(){
 setTimeout(tema);setInterval(tema,60000);
 function botoesRapidos(){document.body.classList.toggle('sembotoes',!!cfg.semBotoes);if(cfg.semBotoes)marcar2('')}
 setTimeout(botoesRapidos);
+function ensinarFrase(f){$('in').value='aprender '+f+' = ';$('in').focus();}
 function humor(){$('robo').classList.toggle('sono',new Date().getHours()<5)}
 humor();setInterval(humor,60000);
 function festejar(){const r=$('robo');r.classList.remove('sono','pula','festa');void r.getBoundingClientRect();r.classList.add('festa');setTimeout(()=>{r.classList.remove('festa');humor()},3700)}
@@ -869,14 +905,14 @@ $('f').onsubmit=e=>{
   if(rapido&&m){
     const v=num(m[1]), q=rapido;
     if(!(v>0)){diz('Valor inválido.');return}
-    const anota=(tipo,cat)=>{guardar(foto());const comb=cat==='Combustível'?marcar('abastecimento','abastecimento',true):'';const rec=cat==='Recarga iupe'?(desdeRecarga()||'📲 Primeira recarga marcada. Na próxima eu mostro o lucro.'):'';const n={v,t:tipo,cat,desc:cat,d:data(),ts:Date.now()};itens.push(n);cartao(n,(salvar()?'':'\nNão consegui salvar. Copie um backup.')+(comb?'\n'+comb:'')+(rec?'\n'+rec:''));topo()};
+    const anota=(tipo,cat)=>{guardar(foto());const comb=cat==='Combustível'?(marcar('abastecimento','abastecimento',true)+'\n🛣️ Quantos km rodou? Diga: rodei 180 km').trim():'';const rec=cat==='Recarga iupe'?(desdeRecarga()||'📲 Primeira recarga marcada. Na próxima eu mostro o lucro.'):'';const n={v,t:tipo,cat,desc:cat,d:data(),ts:Date.now()};itens.push(n);cartao(n,(salvar()?'':'\nNão consegui salvar. Copie um backup.')+(comb?'\n'+comb:'')+(rec?'\n'+rec:''));topo()};
     marcar2('');
     if(q==='Gasolina')return anota('g','Combustível');
     if(q!=='iupe')return anota('r',q);
     botoes(diz('iupe '+brl(v)+': o que foi?'),[['Entrou (ganho)',()=>anota('r','iupe')],['Saiu (recarga no app)',()=>anota('g','Recarga iupe')]]).classList.add('fixo');
     return;
   }
-  marcar2('');if(!assistente(t)&&!lembrar(t)&&!ensinar(t))comando(traduzir(t));
+  marcar2('');ultimaFala=t;if(!assistente(t)&&!lembrar(t)&&!ensinar(t)){const x=traduzir(t);if(x===t||(!assistente(x)&&!lembrar(x)))comando(x);}
 };
 document.querySelectorAll('#f button,[data-q]').forEach(b=>b.onmousedown=e=>e.preventDefault());
 document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{marcar2(rapido===b.dataset.q?'':b.dataset.q);if(rapido)$('in').focus()});
